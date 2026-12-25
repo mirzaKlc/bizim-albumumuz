@@ -245,12 +245,18 @@ function buildBook(start) {
   preload();
 }
 
+// Şifre değişince tarayıcı önbelleğinde eski şifreli kopya kalabilir: çözülemezse yenisini indir.
+async function loadDecrypted(path) {
+  const b = await fetchBytes(path);
+  if (!b) throw new Error("yok: " + path);
+  try { return await decryptBytes(key, b); }
+  catch { return decryptBytes(key, await fetchBytes(path, { fresh: true })); }
+}
+
 function loadImg(id) {
   if (!imgCache.has(id)) {
     const p = (async () => {
-      const b = await fetchBytes(imgPath(id));
-      if (!b) throw new Error("yok: " + id);
-      const pt = await decryptBytes(key, b);
+      const pt = await loadDecrypted(imgPath(id));
       return URL.createObjectURL(new Blob([pt], { type: "image/jpeg" }));
     })();
     p.catch(() => imgCache.delete(id));
@@ -380,8 +386,7 @@ function setupMusic() {
     let userStopped = false;
     audio.addEventListener("play", () => btn.classList.add("playing"));
     audio.addEventListener("pause", () => btn.classList.remove("playing"));
-    fetchBytes(mediaPath(s.id))
-      .then((b) => decryptBytes(key, b))
+    loadDecrypted(mediaPath(s.id))
       .then((pt) => {
         audio.src = URL.createObjectURL(new Blob([pt], { type: s.mime || "audio/mpeg" }));
         ready = true;

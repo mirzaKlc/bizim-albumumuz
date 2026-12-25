@@ -111,9 +111,16 @@ export class GitHubStore {
     const ref = await this.api(`/git/ref/heads/${encodeURIComponent(branch)}`);
     const parent = ref.object.sha;
     const parentCommit = await this.api(`/git/commits/${parent}`);
+    // Depoda olmayan bir dosyayı silmek istersek GitHub 422 (BadObjectState) verir; onları atla.
+    let existing = null;
+    if (Object.values(files).includes(null)) {
+      const cur = await this.api(`/git/trees/${parentCommit.tree.sha}?recursive=1`);
+      if (!cur.truncated) existing = new Set(cur.tree.map((t) => t.path));
+    }
     const tree = [];
     for (const [path, data] of Object.entries(files)) {
       if (data === null) {
+        if (existing && !existing.has(path)) continue;
         tree.push({ path, mode: "100644", type: "blob", sha: null });
       } else {
         const blob = await this.api("/git/blobs", {

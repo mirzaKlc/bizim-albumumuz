@@ -171,13 +171,23 @@ $("#login-form").addEventListener("submit", async (e) => {
 });
 
 // ---------------- görseller ----------------
+// Şifre değişince tarayıcı önbelleğinde eski şifreli kopya kalabilir:
+// çözülemezse (ya da dosya yayında yoksa) güncelini doğrudan depodan oku. Depoda da yoksa null.
+async function readDecrypted(path) {
+  const cached = await fetchBytes(path).catch(() => null);
+  if (cached) {
+    try { return await decryptBytes(key, cached); } catch {}
+  }
+  const b = await store.readFile(path);
+  return b ? decryptBytes(key, b) : null;
+}
+
 async function imgUrl(id) {
   if (localUrls.has(id)) return localUrls.get(id);
   if (!urlCache.has(id)) {
     urlCache.set(id, (async () => {
-      let b = await fetchBytes(imgPath(id)).catch(() => null);
-      if (!b) b = await store.readFile(imgPath(id)); // henüz yayınlanmamış olabilir
-      const pt = await decryptBytes(key, b);
+      const pt = await readDecrypted(imgPath(id));
+      if (!pt) throw new Error("Fotoğraf depoda yok");
       return URL.createObjectURL(new Blob([pt], { type: "image/jpeg" }));
     })());
   }
@@ -417,10 +427,9 @@ $("#change-pw").addEventListener("click", async () => {
     let n = 0;
     for (const path of paths) {
       msg.textContent = `Yeniden şifreleniyor… ${++n}/${paths.size}`;
-      let enc = pending[path];
-      if (!enc) enc = await fetchBytes(path).catch(() => null) || await store.readFile(path);
-      if (!enc) { missing.add(path); continue; } // yalnızca 404: dosya zaten yok
-      files[path] = await encryptBytes(newKey, await decryptBytes(key, enc));
+      const plain = pending[path] ? await decryptBytes(key, pending[path]) : await readDecrypted(path);
+      if (!plain) { missing.add(path); continue; } // yalnızca 404: dosya zaten yok
+      files[path] = await encryptBytes(newKey, plain);
     }
     for (const [p, v] of Object.entries(pending)) if (v === null) files[p] = null;
     files[META_PATH] = new TextEncoder().encode(JSON.stringify(newMeta, null, 2));
