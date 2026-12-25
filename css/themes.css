@@ -1,0 +1,288 @@
+/* =========================================================
+   TEMALAR: deri (klasik deri albüm), defter (kraft anı defteri), film (keten kapak + film fotoğrafı)
+   pembe = style.css'teki ilk tasarım
+   ========================================================= */
+
+:root {
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --noise-coarse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .012' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --typewriter: "Courier Prime", "Courier New", monospace;
+  --garamond: "Cormorant Garamond", Georgia, serif;
+}
+
+/* ---- ortak: sakin temalar (hareketli kalp yok) ---- */
+body.theme-deri #hearts, body.theme-defter #hearts, body.theme-film #hearts { display: none; }
+body:not(.theme-pembe) .lock-icon svg,
+body:not(.theme-pembe) .chip-heart,
+body:not(.theme-pembe) .cover-title .h,
+body:not(.theme-pembe) .cover-tap { animation: none; }
+body:not(.theme-pembe) .lock-card { backdrop-filter: none; -webkit-backdrop-filter: none; }
+body:not(.theme-pembe) .polaroid { transform: rotate(calc(var(--rot) * .5)); }
+
+/* el çizimi kalplerden oluşan sabit arka plan deseni (::before) */
+body:not(.theme-pembe)::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: var(--hearts-pattern);
+  background-size: 300px 300px;
+  opacity: var(--hearts-opacity, .5);
+}
+body:not(.theme-pembe) .screen { z-index: 1; }
+
+/* =========================================================
+   1) DERİ — koyu ahşap masa, kahverengi deri kapak, siyah sayfalar,
+      fotoğraf köşelikleri, beyaz kalemle yazılmış notlar
+   ========================================================= */
+body.theme-deri {
+  --rose: #c9a06a; --rose-d: #e8cf9f; --ink: #f1e6d2; --ink-2: #b9a689;
+  --hearts-opacity: .55;
+  --hearts-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' fill='none' stroke='%23d9b77c' stroke-opacity='.22' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M40 62c-6-4-12-9-12-16 0-5 4-8 8-8 2 0 4 1 5 3 1-2 3-3 5-3 4 0 7 4 6 8-1 7-8 12-12 16z'/%3E%3Cpath transform='rotate(18 210 90)' d='M210 108c-8-5-16-12-16-21 0-6 5-10 10-10 3 0 5 1 7 4 1-3 4-4 7-4 5 0 9 5 8 10-1 9-10 16-16 21z'/%3E%3Cpath transform='rotate(-14 120 220)' d='M120 232c-5-3-10-8-10-13 0-4 3-6 6-6 2 0 3 1 4 2 1-1 2-2 4-2 3 0 6 3 5 6 0 5-5 10-9 13z'/%3E%3Cpath transform='rotate(8 260 250)' d='M260 262c-4-3-8-6-8-10 0-3 2-5 5-5 1 0 2 1 3 2 1-1 2-2 3-2 3 0 5 3 4 5 0 4-4 7-7 10z'/%3E%3C/svg%3E");
+  background:
+    var(--noise-coarse),
+    repeating-linear-gradient(92deg, rgba(0,0,0,.18) 0 3px, transparent 3px 11px, rgba(255,255,255,.03) 11px 13px, transparent 13px 27px),
+    radial-gradient(120% 90% at 50% 20%, #4a3324 0%, #2b1d15 70%, #1e140e 100%);
+  background-attachment: fixed;
+}
+.theme-deri .lock-card {
+  background: var(--noise), linear-gradient(160deg, #6b4630, #43291a);
+  box-shadow: 0 18px 40px rgba(0,0,0,.5), inset 0 0 0 6px rgba(0,0,0,.12), inset 0 0 0 7px rgba(232,207,159,.35);
+  border-radius: 10px; color: var(--ink);
+}
+.theme-deri .lock-icon svg { fill: #d8b678; filter: drop-shadow(0 1px 0 rgba(0,0,0,.5)); }
+.theme-deri .lock-icon .kh { fill: #43291a; }
+.theme-deri .lock-card h1 { font-family: var(--serif); font-weight: 600; color: #e8cf9f; font-size: 2rem; letter-spacing: .02em; text-shadow: 0 1px 0 rgba(0,0,0,.5); }
+.theme-deri .lock-sub { color: #d8c3a0; }
+.theme-deri #pw { background: #f4ead8; border-color: #8a6a48; border-radius: 6px; color: #3b2417; }
+.theme-deri #lock-btn { background: linear-gradient(180deg, #d9b77c, #a9814a); color: #2b1d15; border-radius: 6px; box-shadow: 0 3px 0 #6f5230; }
+.theme-deri #lock-msg { color: #f0c98a; }
+
+.theme-deri .chip, .theme-deri .tabbar { background: rgba(30,20,14,.78); color: #e8cf9f; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.theme-deri .tabbar button { color: #b9a689; }
+.theme-deri .tabbar button.active { color: #f1dcb2; background: rgba(232,207,159,.12); }
+.theme-deri .hint { color: #b9a689; }
+.theme-deri #music-btn { background: linear-gradient(180deg, #d9b77c, #a9814a); }
+.theme-deri #music-btn .note { fill: #2b1d15; }
+.theme-deri .counter-card { background: var(--noise), linear-gradient(180deg, #2a2420, #1c1816); color: var(--ink); border-radius: 8px; box-shadow: 0 18px 40px rgba(0,0,0,.5); }
+.theme-deri #c-ymd { color: #f3ead9; }
+.theme-deri .c-grid div { background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(232,207,159,.25); border-radius: 4px; }
+.theme-deri .c-grid b { color: #e8cf9f; }
+.theme-deri .c-next { border-top-color: rgba(232,207,159,.3); }
+.theme-deri .c-next-val { color: #f3ead9; }
+.theme-deri #map { border-radius: 6px; box-shadow: 0 0 0 6px #1c1816, 0 14px 30px rgba(0,0,0,.5); }
+
+/* kapak: deri + dikiş + metal köşeler */
+.theme-deri .page.cover .paper, .theme-deri .page.back .paper {
+  background:
+    var(--noise),
+    radial-gradient(130% 100% at 35% 25%, rgba(255,220,170,.16), transparent 55%),
+    linear-gradient(155deg, #6e4630, #4a2c1c 60%, #3a2215);
+  box-shadow: inset 0 0 2.5em rgba(0,0,0,.45);
+  color: #e8cf9f;
+}
+.theme-deri .page.cover .paper::before, .theme-deri .page.back .paper::before {
+  content: ""; position: absolute; inset: 5.5%;
+  border: .12em dashed rgba(240,215,170,.55); border-radius: .3em;
+  box-shadow: 0 0 0 .08em rgba(0,0,0,.25);
+}
+.theme-deri .corner { display: block; position: absolute; width: 15%; aspect-ratio: 1; background: linear-gradient(135deg, #f3dca4, #b48b4a 55%, #7c5a2a); filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+.theme-deri .corner.tl { top: 0; left: 0; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.theme-deri .corner.tr { top: 0; right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.theme-deri .corner.bl { bottom: 0; left: 0; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.theme-deri .corner.br { bottom: 0; right: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.theme-deri .cover-label { padding: 1.2em 1.4em; border: .08em solid rgba(232,207,159,.45); box-shadow: inset 0 0 0 .25em rgba(0,0,0,.12); }
+.theme-deri .cover-title {
+  font-family: var(--serif); color: #e5c37f; font-size: 2.3em; letter-spacing: .08em;
+  color: #e9c784;
+  text-shadow: 0 -.03em 0 rgba(0,0,0,.6), 0 .04em 0 rgba(255,236,190,.35), 0 0 .4em rgba(233,199,132,.25);
+}
+.theme-deri .cover-sub { font-family: var(--garamond); font-style: italic; color: #dcc092; font-size: 1.1em; }
+.theme-deri .cover-date { font-family: var(--garamond); font-style: normal; letter-spacing: .2em; text-transform: uppercase; font-size: .7em; color: #c9a873; margin-top: 1.2em; }
+.theme-deri .cover-tap { color: #c9a873; }
+.theme-deri .back-text { font-family: var(--garamond); font-style: italic; color: #dcc092; }
+
+/* sayfalar: siyah albüm kartonu */
+.theme-deri .page .paper {
+  background: var(--noise), linear-gradient(180deg, #23201d, #191715);
+  color: #efe6d6;
+}
+.theme-deri .stf__item.--left .paper { box-shadow: inset -22px 0 30px -18px rgba(0,0,0,.8); }
+.theme-deri .stf__item.--right .paper { box-shadow: inset 22px 0 30px -18px rgba(0,0,0,.8); }
+.theme-deri .polaroid { background: #f6f1e7; padding: 2.2%; box-shadow: 0 6px 16px rgba(0,0,0,.55); }
+.theme-deri .tape { display: none; }
+.theme-deri .polaroid .ph { position: relative; }
+.theme-deri .pc { display: block; position: absolute; width: 16%; max-width: 2.2em; aspect-ratio: 1; background: linear-gradient(135deg, #1a1614, #2e2824); box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.theme-deri .pc.tl { top: -5%; left: -5%; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.theme-deri .pc.tr { top: -5%; right: -5%; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.theme-deri .pc.bl { bottom: -5%; left: -5%; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.theme-deri .pc.br { bottom: -5%; right: -5%; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.theme-deri .stickers { filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)) saturate(.85); }
+.theme-deri .cap time { color: #e2c38c; font-family: var(--hand); }
+.theme-deri .cap p { color: #f3ecdf; font-family: var(--hand); }
+.theme-deri .pno { color: #8f826f; }
+.theme-deri .empty-page { color: #b9a689; }
+
+/* =========================================================
+   2) DEFTER — keten masa örtüsü, kraft karton kapak + etiket + kanaviçe kalpler,
+      kraft sayfalar, washi bant, daktilo tarih
+   ========================================================= */
+body.theme-defter {
+  --rose: #a63d32; --rose-d: #7a2b23; --ink: #3d2f25; --ink-2: #7b6a59;
+  --hearts-opacity: .8;
+  --hearts-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cg fill='%23b5473a' fill-opacity='.22'%3E%3Cpath d='M30 40h4v4h-4zM38 40h4v4h-4zM26 44h4v4h-4zM34 44h4v4h-4zM42 44h4v4h-4zM30 48h4v4h-4zM38 48h4v4h-4zM34 52h4v4h-4z'/%3E%3Cpath transform='translate(170 150)' d='M30 40h4v4h-4zM38 40h4v4h-4zM26 44h4v4h-4zM34 44h4v4h-4zM42 44h4v4h-4zM30 48h4v4h-4zM38 48h4v4h-4zM34 52h4v4h-4z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23b5473a' stroke-opacity='.25' stroke-width='1.2' stroke-dasharray='3 3'%3E%3Cpath d='M230 70c-5-3-10-7-10-12 0-3 3-6 6-6 2 0 3 1 4 3 1-2 2-3 4-3 3 0 6 3 6 6 0 5-5 9-10 12z'/%3E%3Cpath d='M90 250c-5-3-10-7-10-12 0-3 3-6 6-6 2 0 3 1 4 3 1-2 2-3 4-3 3 0 6 3 6 6 0 5-5 9-10 12z'/%3E%3C/g%3E%3C/svg%3E");
+  background:
+    var(--noise),
+    repeating-linear-gradient(0deg, rgba(120,100,70,.07) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(120,100,70,.07) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #e6dcc9, #d6c9b0);
+  background-attachment: fixed;
+}
+.theme-defter .lock-card {
+  background: var(--noise), linear-gradient(170deg, #c9a47a, #b48d61);
+  border-radius: 6px 6px 6px 6px; color: #3d2f25;
+  box-shadow: 0 10px 26px rgba(70,50,30,.3);
+  clip-path: polygon(14% 0, 86% 0, 100% 9%, 100% 100%, 0 100%, 0 9%);
+  padding-top: 46px;
+}
+.theme-defter .lock-card::before { content: ""; position: absolute; left: 50%; top: 16px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #e6dcc9; box-shadow: inset 0 1px 2px rgba(0,0,0,.35), 0 0 0 3px #f3e9d6; }
+.theme-defter .lock-icon svg { fill: #a63d32; filter: none; width: 56px; height: 56px; }
+.theme-defter .lock-card h1 { font-family: var(--typewriter); font-weight: 700; font-size: 1.45rem; color: #3d2f25; letter-spacing: .02em; }
+.theme-defter .lock-sub { font-family: var(--typewriter); color: #5a4636; font-size: .85rem; }
+.theme-defter #pw { border-radius: 2px; background: #fbf6ea; border-color: #8f714f; font-family: var(--typewriter); }
+.theme-defter #lock-btn { border-radius: 2px; background: #3d2f25; color: #f3e9d6; box-shadow: none; font-family: var(--typewriter); }
+.theme-defter #lock-msg { color: #7a2b23; font-family: var(--typewriter); }
+
+.theme-defter .chip { background: #fbf6ea; color: #3d2f25; border-radius: 3px; font-family: var(--typewriter); box-shadow: 0 2px 6px rgba(70,50,30,.2); }
+.theme-defter .tabbar { background: rgba(251,246,234,.92); border-radius: 6px; box-shadow: 0 4px 14px rgba(70,50,30,.2); }
+.theme-defter .tabbar button { font-family: var(--typewriter); }
+.theme-defter .tabbar button.active { color: #a63d32; background: rgba(166,61,50,.08); }
+.theme-defter #music-btn { background: #3d2f25; border-radius: 50%; }
+.theme-defter .counter-card { background: var(--noise), #fbf6ea; border-radius: 3px; box-shadow: 0 8px 22px rgba(70,50,30,.22); transform: rotate(-.6deg); }
+.theme-defter .c-label, .theme-defter .c-grid span { font-family: var(--typewriter); }
+.theme-defter #c-ymd { color: #3d2f25; }
+.theme-defter .c-grid div { border-radius: 2px; background: #f1e7d3; box-shadow: none; }
+.theme-defter .c-grid b { color: #a63d32; font-family: var(--typewriter); }
+.theme-defter .c-next-val { font-family: var(--typewriter); }
+.theme-defter #map { border-radius: 3px; box-shadow: 0 0 0 8px #fbf6ea, 0 10px 24px rgba(70,50,30,.25); }
+
+/* kapak: kraft karton, sicim, etiket */
+.theme-defter .page.cover .paper, .theme-defter .page.back .paper {
+  background:
+    var(--noise),
+    repeating-linear-gradient(8deg, rgba(90,60,30,.05) 0 1px, transparent 1px 6px),
+    radial-gradient(120% 90% at 30% 20%, rgba(255,240,210,.25), transparent 60%),
+    linear-gradient(160deg, #c9a173, #ad8456);
+  box-shadow: inset 0 0 1.8em rgba(90,60,30,.35);
+  color: #3d2f25;
+}
+.theme-defter .twine { display: block; position: absolute; top: 0; bottom: 0; left: 50%; width: .22em; margin-left: -.11em;
+  background: repeating-linear-gradient(170deg, #e9dcc0 0 .18em, #cdb994 .18em .36em); box-shadow: .06em 0 .1em rgba(0,0,0,.25); }
+.theme-defter .cover-label {
+  position: relative; background: #fbf6ea; padding: 1.1em 1.4em 1em; border-radius: .2em;
+  box-shadow: 0 .15em .4em rgba(60,40,20,.35); transform: rotate(-1.5deg);
+  outline: .06em solid #3d2f25; outline-offset: -.45em;
+}
+.theme-defter .cover-title { font-family: var(--typewriter); font-weight: 700; color: #3d2f25; font-size: 2.1em; letter-spacing: .05em; text-shadow: none; }
+.theme-defter .cover-title .h { color: #a63d32; }
+.theme-defter .cover-sub { font-family: var(--hand); font-style: normal; font-size: 1.35em; color: #5a4636; margin-top: .2em; }
+.theme-defter .cover-date { font-family: var(--typewriter); font-size: .7em; letter-spacing: .1em; margin-top: .8em; color: #7b6a59; }
+.theme-defter .cover-tap { color: #3d2f25; font-family: var(--typewriter); }
+.theme-defter .back-text { font-family: var(--hand); color: #3d2f25; background: #fbf6ea; padding: .5em 1em; transform: rotate(2deg); box-shadow: 0 .1em .3em rgba(0,0,0,.25); }
+
+/* sayfalar: açık kraft */
+.theme-defter .page .paper { background: var(--noise), linear-gradient(180deg, #e9dbc0, #dfcdac); }
+.theme-defter .stf__item.--left .paper { box-shadow: inset -18px 0 24px -16px rgba(90,60,30,.45); }
+.theme-defter .stf__item.--right .paper { box-shadow: inset 18px 0 24px -16px rgba(90,60,30,.45); }
+.theme-defter .polaroid { background: #fffdf7; padding: 3% 3% 3%; box-shadow: 0 3px 10px rgba(80,55,30,.3); }
+.theme-defter .tape {
+  top: -.5em; left: -.6em; width: 32%; transform: rotate(-38deg);
+  background: repeating-linear-gradient(90deg, rgba(214,180,98,.82) 0 5px, rgba(226,198,128,.82) 5px 10px);
+}
+.theme-defter .polaroid .ph::after {
+  content: ""; position: absolute; right: -.7em; bottom: -.35em; width: 30%; height: 1.05em; transform: rotate(-34deg);
+  background: repeating-linear-gradient(45deg, rgba(150,170,140,.8) 0 4px, rgba(175,192,165,.8) 4px 8px);
+}
+.theme-defter .polaroid .ph { position: relative; }
+.theme-defter .stickers { right: auto; left: -.5em; bottom: -.6em; transform: rotate(8deg); }
+.theme-defter .cap time {
+  display: inline-block; font-family: var(--typewriter); font-weight: 700; font-size: .72em; letter-spacing: .06em;
+  color: #3d2f25; background: #fffdf7; padding: .2em .6em; transform: rotate(-1.5deg); box-shadow: 0 .05em .2em rgba(0,0,0,.2);
+}
+.theme-defter .cap p { color: #3d2f25; margin-top: .35em; }
+.theme-defter .pno { font-family: var(--typewriter); font-size: .6em; color: #7b6a59; }
+
+/* =========================================================
+   3) FİLM — kağıt masa + kurşun kalem kalpler, adaçayı yeşili keten kapak,
+      kırık beyaz sayfalar, fotoğrafta turuncu film tarih damgası
+   ========================================================= */
+body.theme-film {
+  --rose: #b4533c; --rose-d: #8e3d2b; --ink: #34302b; --ink-2: #857c70;
+  --hearts-opacity: .9;
+  --hearts-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' fill='none' stroke='%23b4533c' stroke-opacity='.16' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 76c-7-5-15-11-15-19 0-5 4-9 9-9 3 0 5 2 6 4 1-2 3-4 6-4 5 0 9 4 8 9-1 8-8 14-14 19z M47 50c1 0 2 1 3 2'/%3E%3Cpath transform='rotate(-12 220 130)' d='M220 146c-6-4-13-10-13-17 0-4 3-8 8-8 2 0 4 2 5 4 1-2 3-4 5-4 5 0 8 4 7 8 0 7-7 13-12 17z'/%3E%3Cpath transform='rotate(15 110 240)' d='M110 252c-4-3-9-7-9-12 0-3 2-5 5-5 2 0 3 1 4 2 1-1 2-2 4-2 3 0 5 2 5 5-1 5-5 9-9 12z'/%3E%3C/svg%3E");
+  background: var(--noise), linear-gradient(180deg, #f3eee6, #e8e1d5);
+  background-attachment: fixed;
+}
+.theme-film .lock-card {
+  background: var(--noise), #faf7f1; border-radius: 4px; color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 14px 34px rgba(60,50,40,.14);
+}
+.theme-film .lock-icon svg { fill: none; stroke: #b4533c; stroke-width: 1.6; filter: none; width: 58px; height: 58px; }
+.theme-film .lock-icon .kh { fill: #b4533c; stroke: none; }
+.theme-film .lock-card h1 { font-family: var(--garamond); font-style: italic; font-weight: 500; font-size: 2.2rem; color: #34302b; }
+.theme-film .lock-sub { color: #857c70; }
+.theme-film #pw { border-radius: 2px; border-color: #d8cfc2; background: #fff; }
+.theme-film #pw:focus { border-color: #8b9a7c; box-shadow: none; }
+.theme-film #lock-btn { border-radius: 2px; background: #6f7f62; box-shadow: none; }
+.theme-film #lock-msg { color: #b4533c; }
+
+.theme-film .chip { background: #faf7f1; color: #34302b; border-radius: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.theme-film .chip-heart { color: #b4533c; }
+.theme-film .tabbar { background: rgba(250,247,241,.94); border-radius: 4px; box-shadow: 0 2px 12px rgba(60,50,40,.12); }
+.theme-film .tabbar button.active { color: #6f7f62; background: rgba(111,127,98,.1); }
+.theme-film #music-btn { background: #6f7f62; box-shadow: 0 4px 14px rgba(60,50,40,.25); }
+.theme-film .counter-card { background: #faf7f1; border-radius: 4px; box-shadow: 0 14px 34px rgba(60,50,40,.12); }
+.theme-film #c-ymd { font-family: var(--garamond); font-style: italic; font-weight: 500; color: #34302b; }
+.theme-film .c-grid div { border-radius: 2px; box-shadow: inset 0 0 0 1px #e6dfd3; }
+.theme-film .c-grid b { color: #6f7f62; }
+.theme-film .c-next { border-top: 1px solid #e6dfd3; }
+.theme-film #map { border-radius: 3px; box-shadow: 0 0 0 7px #faf7f1, 0 10px 26px rgba(60,50,40,.15); }
+
+/* kapak: adaçayı keten + kabartma başlık */
+.theme-film .page.cover .paper, .theme-film .page.back .paper {
+  background:
+    var(--noise),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, #8d9b7e, #75856a);
+  box-shadow: inset 0 0 1.5em rgba(40,50,30,.3);
+  color: #f1eee4;
+}
+.theme-film .cover-label {
+  padding: 1.6em 1.2em; width: 70%;
+  border: .06em solid rgba(250,247,238,.55); outline: .06em solid rgba(250,247,238,.3); outline-offset: .3em;
+}
+.theme-film .cover-title {
+  font-family: var(--garamond); font-weight: 500; font-size: 2.2em; letter-spacing: .12em; color: #5e6d54;
+  text-shadow: 0 .04em 0 rgba(255,255,255,.35), 0 -.03em 0 rgba(0,0,0,.25);
+}
+.theme-film .cover-sub { font-family: var(--garamond); font-style: italic; color: #f4f1e7; font-size: 1em; }
+.theme-film .cover-date { font-family: var(--sans); font-size: .6em; letter-spacing: .3em; text-transform: uppercase; color: #eef0e4; margin-top: 1.4em; }
+.theme-film .cover-tap { color: #eef0e4; }
+.theme-film .back-text { font-family: var(--garamond); font-style: italic; color: #f4f1e7; }
+
+/* sayfalar: kırık beyaz pamuk kağıt */
+.theme-film .page .paper { background: var(--noise), linear-gradient(180deg, #fbf9f4, #f3efe6); }
+.theme-film .stf__item.--left .paper { box-shadow: inset -16px 0 22px -16px rgba(60,50,40,.3); }
+.theme-film .stf__item.--right .paper { box-shadow: inset 16px 0 22px -16px rgba(60,50,40,.3); }
+.theme-film .polaroid { transform: none; padding: 2.2%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 6px 14px rgba(60,50,40,.12); }
+.theme-film .tape { display: none; }
+.theme-film .polaroid .ph { position: relative; }
+.theme-film .stamp {
+  display: block; position: absolute; right: 5%; bottom: 4%;
+  font-family: "Courier Prime", monospace; font-weight: 700; font-size: .78em; letter-spacing: .08em;
+  color: #ff9a3c; text-shadow: 0 0 .25em rgba(255,120,30,.85), 0 0 .05em #ffcf8a;
+  opacity: .92; line-height: 1;
+}
+.theme-film .stickers { font-size: 1.25em; right: -.3em; bottom: -.45em; transform: rotate(-6deg); }
+.theme-film .cap time { display: none; }
+.theme-film .cap p { font-family: var(--garamond); font-style: italic; font-weight: 500; font-size: 1.05em; color: #3e3832; }
+.theme-film .page:not(.has-text) .cap { display: none; }
+.theme-film .pno { font-family: var(--garamond); font-size: .75em; color: #a79d90; }

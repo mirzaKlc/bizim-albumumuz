@@ -21,6 +21,26 @@ function parseDate(s) {
   return isNaN(r) ? null : r;
 }
 const fmtDate = (s) => { const d = parseDate(s); return d ? dateFmt.format(d) : ""; };
+// eski film makinelerindeki tarih damgası: '24 2 14
+function filmStamp(s) {
+  const d = parseDate(s);
+  return d ? `'${String(d.getFullYear()).slice(2)} ${d.getMonth() + 1} ${d.getDate()}` : "";
+}
+
+// ---------------- tema ----------------
+const THEMES = ["pembe", "deri", "defter", "film"];
+function applyTheme(t) {
+  if (!THEMES.includes(t)) t = "pembe";
+  document.body.classList.forEach((c) => c.startsWith("theme-") && document.body.classList.remove(c));
+  document.body.classList.add("theme-" + t);
+  document.body.dataset.theme = t;
+  const tc = { pembe: "#f6d5d9", deri: "#2b1d15", defter: "#d9cdb8", film: "#efe9df" }[t];
+  document.querySelector('meta[name="theme-color"]').content = tc;
+  return t;
+}
+const urlTheme = new URLSearchParams(location.search).get("tema");
+let theme = applyTheme(urlTheme || localStorage.getItem("album-theme") || "pembe");
+
 function hashRot(id) {
   let h = 0;
   for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0;
@@ -148,9 +168,13 @@ function pageHTML(d, i) {
   if (d.kind === "cover") {
     const since = s.startDate ? `<div class="cover-date">${esc(fmtDate(s.startDate))}</div>` : "";
     return `<div class="page cover" data-density="hard"><div class="paper">
-      <h1 class="cover-title">${titleHTML(s.coverTitle || "S ♥ M")}</h1>
-      ${s.coverSubtitle ? `<p class="cover-sub">${esc(s.coverSubtitle)}</p>` : ""}
-      ${since}
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <span class="twine" aria-hidden="true"></span>
+      <div class="cover-label">
+        <h1 class="cover-title">${titleHTML(s.coverTitle || "S ♥ M")}</h1>
+        ${s.coverSubtitle ? `<p class="cover-sub">${esc(s.coverSubtitle)}</p>` : ""}
+        ${since}
+      </div>
       <span class="cover-tap">kaydır ve aç</span>
     </div></div>`;
   }
@@ -166,9 +190,12 @@ function pageHTML(d, i) {
   const hasCap = d.date || d.text;
   const longCap = d.text && d.text.length > 60;
   const img = d.img
-    ? `<div class="ph"><img data-img="${esc(d.img)}" alt="" ${d.w && d.h ? `width="${d.w}" height="${d.h}" style="aspect-ratio:${d.w}/${d.h}"` : ""}></div>`
+    ? `<div class="ph"><img data-img="${esc(d.img)}" alt="" ${d.w && d.h ? `width="${d.w}" height="${d.h}" style="aspect-ratio:${d.w}/${d.h}"` : ""}>` +
+      `<i class="pc tl"></i><i class="pc tr"></i><i class="pc bl"></i><i class="pc br"></i>` +
+      (d.date ? `<span class="stamp">${esc(filmStamp(d.date))}</span>` : "") +
+      `</div>`
     : "";
-  return `<div class="page ${hasCap ? "has-cap" : ""} ${longCap ? "long-cap" : ""}"><div class="paper">
+  return `<div class="page ${hasCap ? "has-cap" : ""} ${longCap ? "long-cap" : ""} ${d.text ? "has-text" : ""}"><div class="paper">
     ${img ? `<figure class="polaroid" style="--rot:${hashRot(d.id)}deg"><span class="tape"></span>${img}${d.stickers ? `<span class="stickers">${esc(d.stickers)}</span>` : ""}</figure>` : (d.stickers ? `<div class="stickers" style="position:static;font-size:2.4em">${esc(d.stickers)}</div>` : "")}
     ${hasCap ? `<div class="cap">${d.date ? `<time>${esc(fmtDate(d.date))}</time>` : ""}${d.text ? `<p>${esc(d.text)}</p>` : ""}</div>` : ""}
     <span class="pno">${i}</span>
@@ -398,7 +425,19 @@ function showView(name) {
 }
 
 // ---------------- başlat ----------------
-spawnHearts();
+function setTheme(t) {
+  theme = applyTheme(t);
+  $("#hearts").innerHTML = "";
+  if (theme === "pembe") spawnHearts();
+}
+setTheme(theme);
+if (!urlTheme) {
+  fetchMeta().then((m) => {
+    const t = (m && m.theme) || "pembe";
+    localStorage.setItem("album-theme", t);
+    if (t !== theme) setTheme(t);
+  }).catch(() => {});
+}
 $("#lock-form").addEventListener("submit", unlock);
 for (const b of document.querySelectorAll(".tabbar button")) b.addEventListener("click", () => showView(b.dataset.view));
 $("#days-chip").addEventListener("click", () => showView("counter"));

@@ -259,3 +259,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   #hearts { display: none; }
   * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* tema süsleri: varsayılan (pembe) temada gizli */
+.corner, .twine, .pc, .stamp { display: none; }
+.cover-label { display: flex; flex-direction: column; align-items: center; }

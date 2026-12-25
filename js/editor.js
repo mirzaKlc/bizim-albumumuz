@@ -323,6 +323,10 @@ function renderPages() {
 // ---------------- ayarlar ----------------
 function renderSettings() {
   const s = album.settings;
+  const th = meta.theme || "pembe";
+  const tr = document.querySelector(`input[name=theme][value=${th}]`);
+  if (tr) tr.checked = true;
+  $("#theme-preview").href = `./?tema=${th}`;
   $("#set-title").value = s.coverTitle ?? "S ♥ M";
   $("#set-sub").value = s.coverSubtitle ?? "";
   const [d, t] = (s.startDate || "").split("T");
@@ -336,6 +340,15 @@ function renderSettings() {
   $("#song-yt-url").value = s.song?.type === "youtube" ? `https://youtu.be/${s.song.videoId}` : "";
 }
 
+document.querySelectorAll("input[name=theme]").forEach((r) =>
+  r.addEventListener("change", () => {
+    meta.theme = r.value;
+    album.settings.theme = r.value;
+    pending[META_PATH] = new TextEncoder().encode(JSON.stringify(meta, null, 2));
+    $("#theme-preview").href = `./?tema=${r.value}`;
+    markDirty();
+  })
+);
 $("#set-title").addEventListener("input", (e) => { album.settings.coverTitle = e.target.value; markDirty(); });
 $("#set-sub").addEventListener("input", (e) => { album.settings.coverSubtitle = e.target.value; markDirty(); });
 function setStart() {
@@ -393,7 +406,7 @@ $("#change-pw").addEventListener("click", async () => {
   if (!confirm("Şifre değişsin mi? Eski şifre artık çalışmayacak.")) return;
   try {
     $("#change-pw").disabled = true;
-    const newMeta = { v: 1, salt: newSalt(), iter: ITER };
+    const newMeta = { v: 1, salt: newSalt(), iter: ITER, ...(meta.theme ? { theme: meta.theme } : {}) };
     const newKey = await deriveKey(a, newMeta.salt, newMeta.iter);
     const files = {};
     const paths = new Set();
