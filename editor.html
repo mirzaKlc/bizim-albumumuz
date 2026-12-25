@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Albüm düzenleyici</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+<header class="top">
+  <h1>Albüm düzenleyici <span>♥</span></h1>
+  <a href="./" target="_blank" class="link">Albümü aç ↗</a>
+</header>
+
+<!-- 1) GitHub bağlantısı -->
+<section id="s-connect" class="card" hidden>
+  <h2>GitHub bağlantısı</h2>
+  <p class="muted">Bu bilgiler sadece bu cihazda saklanır. Bir kez girmen yeterli.</p>
+  <label>GitHub kullanıcı adı <input id="gh-owner" autocomplete="off" autocapitalize="off"></label>
+  <label>Depo (repo) adı <input id="gh-repo" autocomplete="off" autocapitalize="off"></label>
+  <label>Erişim anahtarı (token) <input id="gh-token" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+  <button id="gh-save" class="primary">Bağlan</button>
+  <p id="gh-msg" class="msg"></p>
+</section>
+
+<!-- 2) Şifre / ilk kurulum -->
+<section id="s-login" class="card" hidden>
+  <h2 id="login-title">Albüm şifresi</h2>
+  <p id="login-info" class="muted"></p>
+  <form id="login-form">
+    <input type="text" name="username" value="albüm" autocomplete="username" hidden>
+    <label>Şifre <input id="pw1" type="password" autocomplete="current-password" required></label>
+    <label id="pw2-wrap" hidden>Şifre (tekrar) <input id="pw2" type="password" autocomplete="new-password"></label>
+    <button class="primary" id="login-btn">Devam</button>
+  </form>
+  <p id="login-msg" class="msg"></p>
+  <p class="muted small" id="conn-label"></p>
+</section>
+
+<!-- 3) Düzenleyici -->
+<section id="s-edit" hidden>
+  <nav class="tabs">
+    <button data-tab="pages" class="active">📖 Sayfalar</button>
+    <button data-tab="settings">⚙️ Ayarlar</button>
+    <button data-tab="places">📍 Harita</button>
+  </nav>
+
+  <div id="t-pages" class="tab">
+    <label class="add-photos">
+      <input id="add-photos" type="file" accept="image/*" multiple hidden>
+      <span>＋ Fotoğraf ekle</span>
+      <small>Her fotoğraf albümde bir sayfa olur. Birden fazla seçebilirsin.</small>
+    </label>
+    <div id="page-list"></div>
+  </div>
+
+  <div id="t-settings" class="tab" hidden>
+    <div class="card">
+      <h3>Kapak</h3>
+      <label>Başlık <input id="set-title" maxlength="30"></label>
+      <label>Alt yazı <input id="set-sub" maxlength="60"></label>
+    </div>
+    <div class="card">
+      <h3>Birlikte geçen gün sayacı</h3>
+      <label>Başlangıç tarihi <input id="set-date" type="date"></label>
+      <label>Saat (isteğe bağlı) <input id="set-time" type="time"></label>
+    </div>
+    <div class="card">
+      <h3>🎵 Bizim şarkımız</h3>
+      <div class="radio">
+        <label><input type="radio" name="song" value="none"> Yok</label>
+        <label><input type="radio" name="song" value="file"> Ses dosyası (mp3)</label>
+        <label><input type="radio" name="song" value="youtube"> YouTube linki</label>
+      </div>
+      <div id="song-file" hidden>
+        <p class="muted small" id="song-file-name"></p>
+        <label class="btn"><input id="song-input" type="file" accept="audio/*" hidden>Ses dosyası seç</label>
+        <p class="muted small">Albüm açılınca kendiliğinden çalar (ilk dokunuşta). En fazla 15 MB.</p>
+      </div>
+      <div id="song-yt" hidden>
+        <label>YouTube linki <input id="song-yt-url" placeholder="https://youtu.be/..."></label>
+        <p class="muted small">Müzik tuşuna basınca küçük bir oynatıcı açılır.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Şifreyi değiştir</h3>
+      <p class="muted small">Bütün fotoğraflar yeni şifreyle yeniden şifrelenir. Fotoğraf çoksa birkaç dakika sürebilir.</p>
+      <label>Yeni şifre <input id="new-pw1" type="password" autocomplete="new-password"></label>
+      <label>Yeni şifre (tekrar) <input id="new-pw2" type="password" autocomplete="new-password"></label>
+      <button id="change-pw" class="secondary">Şifreyi değiştir ve kaydet</button>
+      <p id="pw-msg" class="msg"></p>
+    </div>
+    <div class="card">
+      <h3>Bu cihaz</h3>
+      <button id="forget" class="secondary">GitHub bağlantısını bu cihazdan sil</button>
+    </div>
+  </div>
+
+  <div id="t-places" class="tab" hidden>
+    <div class="card">
+      <p class="muted small">Haritada bir yere dokunarak anı ekle. Kalbi sürükleyerek yerini düzeltebilirsin.</p>
+      <form id="geo-form" class="row"><input id="geo-q" placeholder="Yer ara (ör. Kadıköy, İstanbul)"><button class="secondary">Ara</button></form>
+      <div id="emap"></div>
+    </div>
+    <div id="place-list"></div>
+  </div>
+
+  <div class="savebar">
+    <span id="save-state">Kaydedilmemiş değişiklik yok</span>
+    <button id="save" class="primary" disabled>Kaydet ve yayınla</button>
+  </div>
+</section>
+
+<div id="toast" role="status"></div>
+<script src="vendor/leaflet.js"></script>
+<script type="module" src="js/editor.js"></script>
+</body>
+</html>

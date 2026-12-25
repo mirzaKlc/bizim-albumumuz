@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6d5d9">
+<title>♥</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💞</text></svg>">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="vendor/stPageFlip.css">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="hearts" aria-hidden="true"></div>
+
+<!-- 1) Şifre ekranı -->
+<section id="lock" class="screen">
+  <div class="lock-card">
+    <div class="lock-icon" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><path d="M32 57S6 41.5 6 22.5C6 13.4 13 7 21 7c5 0 9 2.6 11 6.4C34 9.6 38 7 43 7c8 0 15 6.4 15 15.5C58 41.5 32 57 32 57z"/><circle cx="32" cy="26" r="4.5" class="kh"/><path d="M30 29h4l1.5 9h-7z" class="kh"/></svg>
+    </div>
+    <h1>Sadece bize özel</h1>
+    <p class="lock-sub">Albümü açmak için şifreyi gir</p>
+    <form id="lock-form" autocomplete="on">
+      <input type="text" name="username" value="albüm" autocomplete="username" hidden>
+      <input id="pw" type="password" name="password" autocomplete="current-password" placeholder="Şifre" aria-label="Şifre" required>
+      <button id="lock-btn" type="submit">Aç</button>
+    </form>
+    <p id="lock-msg" role="status"></p>
+  </div>
+</section>
+
+<!-- 2) Albüm -->
+<section id="main" class="screen" hidden>
+  <header class="topbar">
+    <button id="days-chip" class="chip" type="button" hidden><span class="chip-heart">♥</span> <b id="days-n">0</b> gündür birlikte</button>
+  </header>
+
+  <div id="view-album" class="view">
+    <div id="book-wrap"></div>
+    <p class="hint" id="flip-hint">Sayfayı çevirmek için kaydır <span aria-hidden="true">→</span></p>
+  </div>
+
+  <div id="view-counter" class="view" hidden>
+    <div class="counter-card">
+      <p class="c-label">Birlikte geçen</p>
+      <h2 id="c-ymd">—</h2>
+      <div class="c-grid">
+        <div><b id="c-days">0</b><span>gün</span></div>
+        <div><b id="c-hours">0</b><span>saat</span></div>
+        <div><b id="c-mins">0</b><span>dakika</span></div>
+        <div><b id="c-secs">0</b><span>saniye</span></div>
+      </div>
+      <div class="c-next">
+        <p class="c-label" id="c-next-label">Yıl dönümümüze</p>
+        <p id="c-next" class="c-next-val">—</p>
+      </div>
+      <p id="c-since" class="c-since"></p>
+    </div>
+  </div>
+
+  <div id="view-map" class="view" hidden>
+    <div id="map"></div>
+    <p id="map-empty" class="map-empty" hidden>Henüz haritaya bir anı eklenmedi 📍</p>
+  </div>
+
+  <nav class="tabbar">
+    <button type="button" data-view="album" class="active">
+      <svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></svg>
+      <span>Albüm</span>
+    </button>
+    <button type="button" data-view="counter">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>
+      <span>Sayaç</span>
+    </button>
+    <button type="button" data-view="map">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><path d="M12 12.2s-2.6-1.6-2.6-3.3c0-.9.7-1.6 1.5-1.6.5 0 .9.3 1.1.7.2-.4.6-.7 1.1-.7.8 0 1.5.7 1.5 1.6 0 1.7-2.6 3.3-2.6 3.3z" class="fill"/></svg>
+      <span>Anılar</span>
+    </button>
+  </nav>
+
+  <button id="music-btn" type="button" aria-label="Bizim şarkımız" hidden>
+    <span class="vinyl" aria-hidden="true"></span>
+    <svg class="note" viewBox="0 0 24 24"><path d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5c.5 0 1 .1 1.5.4V5l11-2v12.5a2.5 2.5 0 1 1-2.5-2.5c.5 0 1 .1 1.5.4V7.2l-9 1.7z"/></svg>
+  </button>
+  <div id="yt-sheet" class="sheet" hidden>
+    <div class="sheet-head"><b>🎵 Bizim şarkımız</b><button type="button" id="yt-close" aria-label="Kapat">✕</button></div>
+    <div id="yt-frame"></div>
+  </div>
+</section>
+
+<script src="vendor/page-flip.browser.js"></script>
+<script src="vendor/leaflet.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
