@@ -413,11 +413,13 @@ $("#change-pw").addEventListener("click", async () => {
     for (const p of album.pages) if (p.img) paths.add(imgPath(p.img));
     for (const p of album.places) if (p.img) paths.add(imgPath(p.img));
     if (album.settings.song?.type === "file") paths.add(mediaPath(album.settings.song.id));
+    const missing = new Set(); // albümde kayıtlı ama depoda olmayan dosyalar
     let n = 0;
     for (const path of paths) {
       msg.textContent = `Yeniden şifreleniyor… ${++n}/${paths.size}`;
       let enc = pending[path];
       if (!enc) enc = await fetchBytes(path).catch(() => null) || await store.readFile(path);
+      if (!enc) { missing.add(path); continue; } // yalnızca 404: dosya zaten yok
       files[path] = await encryptBytes(newKey, await decryptBytes(key, enc));
     }
     for (const [p, v] of Object.entries(pending)) if (v === null) files[p] = null;
@@ -426,11 +428,15 @@ $("#change-pw").addEventListener("click", async () => {
     msg.textContent = "Kaydediliyor…";
     await store.commit(files, "Güncelleme");
     key = newKey; meta = newMeta; pending = {};
-    for (const p of paths) remote.add(p);
+    for (const p of paths) if (!missing.has(p)) remote.add(p);
     urlCache.clear();
     markClean();
     $("#new-pw1").value = $("#new-pw2").value = "";
-    msg.textContent = "Şifre değişti ✓";
+    const lost = [];
+    album.pages.forEach((p, i) => { if (p.img && missing.has(imgPath(p.img))) lost.push(`${i + 1}. sayfanın fotoğrafı`); });
+    album.places.forEach((p) => { if (p.img && missing.has(imgPath(p.img))) lost.push(`haritadaki "${p.title || "İsimsiz anı"}" fotoğrafı`); });
+    if (album.settings.song?.type === "file" && missing.has(mediaPath(album.settings.song.id))) lost.push("şarkı dosyası");
+    msg.textContent = "Şifre değişti ✓" + (lost.length ? ` Depoda bulunamayanlar (yeniden ekle): ${lost.join(", ")}.` : "");
   } catch (e) {
     msg.textContent = "Hata: " + e.message;
   } finally {
@@ -510,7 +516,10 @@ function renderPlaces() {
       inp.addEventListener("input", () => {
         const old = p.img;
         p[inp.dataset.f] = inp.value || (inp.dataset.f === "img" ? null : "");
-        if (inp.dataset.f === "img" && old !== p.img) dropImage(old);
+        if (inp.dataset.f === "img" && old !== p.img) {
+          dropImage(old);
+          renderPlaces(); // silinen fotoğraf listeden yeniden seçilemesin
+        }
         if (inp.dataset.f === "title" && markers[i]) markers[i].setTooltipContent(p.title || "İsimsiz anı");
         markDirty();
       })
