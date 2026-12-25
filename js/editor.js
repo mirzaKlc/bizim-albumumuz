@@ -137,7 +137,7 @@ $("#login-form").addEventListener("submit", async (e) => {
       await store.commit({
         [META_PATH]: new TextEncoder().encode(JSON.stringify(meta, null, 2)),
         [ALBUM_PATH]: await encryptJSON(key, album),
-      }, "Albüm oluşturuldu");
+      }, "Güncelleme");
       toast("Albüm oluşturuldu 🎉");
     } else {
       msg.textContent = "Açılıyor…";
@@ -424,7 +424,7 @@ $("#change-pw").addEventListener("click", async () => {
     files[META_PATH] = new TextEncoder().encode(JSON.stringify(newMeta, null, 2));
     files[ALBUM_PATH] = await encryptJSON(newKey, album);
     msg.textContent = "Kaydediliyor…";
-    await store.commit(files, "Şifre değiştirildi");
+    await store.commit(files, "Güncelleme");
     key = newKey; meta = newMeta; pending = {};
     for (const p of paths) remote.add(p);
     urlCache.clear();
@@ -559,7 +559,7 @@ $("#save").addEventListener("click", async () => {
   $("#save-state").textContent = "Kaydediliyor…";
   try {
     const files = { ...pending, [ALBUM_PATH]: await encryptJSON(key, album) };
-    await store.commit(files, `Albüm güncellendi (${album.pages.length} sayfa)`);
+    await store.commit(files, "Güncelleme");
     for (const [p, v] of Object.entries(pending)) v === null ? remote.delete(p) : remote.add(p);
     pending = {};
     markClean();
