@@ -157,6 +157,7 @@ function openAlbum() {
   setInterval(updateChip, 60_000);
   defs = makeDefs();
   buildBook(0);
+  setupSwipe();
   let lastW = innerWidth, lastH = innerHeight, t;
   addEventListener("resize", () => {
     clearTimeout(t);
@@ -219,7 +220,7 @@ function pageHTML(d, i) {
       (d.date ? `<span class="stamp">${esc(filmStamp(d.date))}</span>` : "") +
       `</div>`
     : "";
-  return `<div class="page ${hasCap ? "has-cap" : ""} ${longCap ? "long-cap" : ""} ${d.text ? "has-text" : ""}"><div class="paper">
+  return `<div class="page ${hasCap ? "has-cap" : ""} ${longCap ? "long-cap" : ""} ${d.text ? "has-text" : ""} ${d.h > d.w ? "tall" : ""}"><div class="paper">
     ${img ? `<figure class="polaroid" style="--rot:${hashRot(d.id)}deg"><span class="tape"></span>${img}${d.stickers ? `<span class="stickers">${esc(d.stickers)}</span>` : ""}</figure>` : (d.stickers ? `<div class="stickers" style="position:static;font-size:2.4em">${esc(d.stickers)}</div>` : "")}
     ${hasCap ? `<div class="cap">${d.date ? `<time>${esc(fmtDate(d.date))}</time>` : ""}${d.text ? `<p>${esc(d.text)}</p>` : ""}</div>` : ""}
     <span class="pno">${i}</span>
@@ -253,7 +254,7 @@ function buildBook(start) {
     showCover: true,
     usePortrait: !spread,
     maxShadowOpacity: 0.45,
-    flippingTime: 900,
+    flippingTime: matchMedia("(pointer: coarse)").matches ? 650 : 900,
     mobileScrollSupport: false,
     startPage: Math.min(start, defs.length - 1),
     swipeDistance: 20,
@@ -267,6 +268,41 @@ function buildBook(start) {
   pageFlip.on("changeOrientation", preload);
   currentPage = pageFlip.getCurrentPageIndex();
   preload();
+}
+
+// Telefonda sayfa çevirme. page-flip yavaş kaydırmalarda yönü parmağın hareketinden değil dokunulan
+// yerden belirliyor (soldan başlayınca geri gidiyor); bu yüzden dokunmaları ona hiç iletmiyoruz.
+function setupSwipe() {
+  const wrap = $("#book-wrap");
+  let start = null;
+  const turn = (dir) => {
+    start = null; // bir kaydırma = bir sayfa
+    if (dir > 0) pageFlip?.flipNext("bottom");
+    else pageFlip?.flipPrev("bottom");
+  };
+  const opts = { capture: true, passive: false };
+  wrap.addEventListener("touchstart", (e) => {
+    e.stopPropagation();
+    if (e.touches.length > 1) { start = null; return; } // iki parmakla yakınlaştırma
+    if (e.cancelable) e.preventDefault(); // ardından gelen sahte fare tıklaması ikinci kez çevirmesin
+    const t = e.touches[0];
+    start = { x: t.clientX, y: t.clientY };
+  }, opts);
+  wrap.addEventListener("touchmove", (e) => {
+    if (!start) return;
+    const t = e.touches[0], dx = t.clientX - start.x, dy = t.clientY - start.y;
+    if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+  }, opts);
+  wrap.addEventListener("touchend", (e) => {
+    if (!start) return;
+    const t = e.changedTouches[0], dx = t.clientX - start.x, dy = t.clientY - start.y;
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) return turn(dx < 0 ? 1 : -1); // kısa, hızlı kaydırma
+    const r = wrap.querySelector(".book")?.getBoundingClientRect();
+    const tap = Math.hypot(dx, dy) < 10 && r && t.clientX > r.left && t.clientX < r.right && t.clientY > r.top && t.clientY < r.bottom;
+    if (tap) turn(t.clientX < r.left + r.width / 4 ? -1 : 1); // sol kenara dokununca geri, kalanı ileri
+    start = null;
+  }, opts);
+  wrap.addEventListener("touchcancel", () => { start = null; }, opts);
 }
 
 // Şifre değişince tarayıcı önbelleğinde eski şifreli kopya kalabilir: çözülemezse yenisini indir.

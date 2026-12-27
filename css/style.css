@@ -15,7 +15,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
+html, body { height: 100%; margin: 0; overscroll-behavior: none; }
 body {
   font-family: var(--sans);
   color: var(--ink);
@@ -173,6 +173,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cap p { margin: .1em 0 0; font-family: var(--hand); font-weight: 500; font-size: 1.15em; color: var(--ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .page.has-cap { --imgmax: 58cqh; }
 .page.long-cap { --imgmax: 50cqh; }
+/* dikey fotoğraflar daha büyük */
+.page.tall { --imgmax: 86cqh; }
+.page.tall.has-cap { --imgmax: 70cqh; }
+.page.tall.long-cap { --imgmax: 61cqh; }
+/* kaydırmayı tarayıcı değil js/app.js yönetir */
+#book-wrap, #book-wrap * { touch-action: pinch-zoom; }
 
 /* kapaklar */
 .page.cover .paper, .page.back .paper {
