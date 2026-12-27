@@ -1,5 +1,6 @@
 import { deriveKey, decryptJSON, decryptBytes } from "./crypto.js";
 import { fetchMeta, fetchBytes, ALBUM_PATH, imgPath, mediaPath } from "./store.js";
+import { playIntro } from "./intro.js";
 
 const $ = (s) => document.querySelector(s);
 let key = null;
@@ -115,12 +116,35 @@ async function unlock(e) {
     burst(r.left + r.width / 2, r.top + r.height / 2, 24);
     $(".lock-card").classList.add("out");
     setupMusic();
-    setTimeout(openAlbum, 650);
+    $("#pw").blur(); // telefonda klavye kapansın
+    setTimeout(startIntro, 350);
   } catch (err) {
     console.error(err);
     msg.textContent = "Bağlantı sorunu, tekrar dener misin?";
   } finally {
     btn.disabled = false;
+  }
+}
+
+// Açılış animasyonu; albüm arkasında hazırlanır, böylece bitince fotoğraflar hazır olur.
+async function startIntro() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return openAlbum();
+  const main = $("#main");
+  const tc = document.querySelector('meta[name="theme-color"]');
+  const color = tc.content;
+  let opened = false;
+  const open = () => { if (!opened) { opened = true; openAlbum(); } };
+  try {
+    tc.content = "#000000";
+    main.inert = true;
+    await playIntro(open);
+  } catch (e) {
+    console.warn("açılış animasyonu oynatılamadı", e);
+    $("#intro")?.remove();
+    open();
+  } finally {
+    tc.content = color;
+    main.inert = false;
   }
 }
 
