@@ -22,10 +22,10 @@ function parseDate(s) {
   return isNaN(r) ? null : r;
 }
 const fmtDate = (s) => { const d = parseDate(s); return d ? dateFmt.format(d) : ""; };
-// eski film makinelerindeki tarih damgası: '24 2 14
+// eski film makinelerindeki gibi tarih damgası, gün ay yıl: 14 2 '24
 function filmStamp(s) {
   const d = parseDate(s);
-  return d ? `'${String(d.getFullYear()).slice(2)} ${d.getMonth() + 1} ${d.getDate()}` : "";
+  return d ? `${d.getDate()} ${d.getMonth() + 1} '${String(d.getFullYear()).slice(2)}` : "";
 }
 
 // ---------------- tema ----------------
