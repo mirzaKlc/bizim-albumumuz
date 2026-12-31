@@ -96,9 +96,9 @@ async function unlock(e) {
   msg.textContent = "Açılıyor…";
   try {
     const meta = await fetchMeta();
-    if (!meta) { msg.textContent = "Albüm henüz hazırlanmadı."; return; }
+    if (!meta) { msg.textContent = "Henüz hazır değil."; return; }
     const [k, data] = await Promise.all([deriveKey(pw, meta.salt, meta.iter), fetchBytes(ALBUM_PATH, { fresh: true })]);
-    if (!data) { msg.textContent = "Albüm henüz hazırlanmadı."; return; }
+    if (!data) { msg.textContent = "Henüz hazır değil."; return; }
     try {
       album = await decryptJSON(k, data);
     } catch {

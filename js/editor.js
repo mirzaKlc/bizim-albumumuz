@@ -62,6 +62,12 @@ async function start() {
   }
   const saved = JSON.parse(localStorage.getItem("album-gh") || "null");
   if (saved && saved.token) {
+    // depo adı değiştiyse kayıtlı bağlantıyı sitenin güncel adresine uydur
+    const cur = guessRepo();
+    if (cur.repo && cur.owner.toLowerCase() === saved.owner.toLowerCase() && cur.repo !== saved.repo) {
+      saved.repo = cur.repo;
+      localStorage.setItem("album-gh", JSON.stringify(saved));
+    }
     store = new GitHubStore(saved.owner, saved.repo, saved.token);
     return toLogin();
   }
